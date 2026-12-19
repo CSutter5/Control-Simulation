@@ -225,7 +225,7 @@ class Rocket:
 
     df: pd.DataFrame
 
-    def __init__(self, simDataPath: str, 
+    def __init__(self, simDataPath: str, simData: pd.DataFrame,
         Ix_kgm2: float, Iy_kgm2: float, Iz_kgm2: float, CG_m: float,
         r_m: float, length_m: float, mass_kg:float, 
         targetFunc: Callable[[float], tuple[float, float, float, float, float, float]], 
@@ -246,6 +246,7 @@ class Rocket:
                 'zVel_mps' are read via `_interpTranslationData` (linear
                 interpolation) if present -- see
                 `_resolveTranslationModes`).
+            simData (df): Pandas dataframe that contains sim data.
             Ix_kgm2 (float): Moment of inertia about the yaw axis, kg*m^2.
                 Must not be 0.
             Iy_kgm2 (float): Moment of inertia about the pitch axis, kg*m^2.
@@ -276,8 +277,15 @@ class Rocket:
         Raises:
             ValueError: If any of Ix_kgm2, Iy_kgm2, Iz_kgm2, or mass_kg is 0.
         """
-        self.simDataPath = simDataPath
-        self.simData = pd.read_csv(self.simDataPath)
+        if simDataPath is None and simData:
+            self.simData = simData
+
+        elif simDataPath and simData is None:
+            self.simDataPath = simDataPath
+            self.simData = pd.read_csv(self.simDataPath)
+
+        else:
+            raise ValueError("Only declare simDataPath or simData")
 
         if Ix_kgm2 == 0: raise ValueError("Ix_kgm2 must not be 0!")
         if Iy_kgm2 == 0: raise ValueError("Iy_kgm2 must not be 0!")

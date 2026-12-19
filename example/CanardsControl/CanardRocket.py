@@ -136,6 +136,7 @@ canards = Controls.Canards(
 # target function and a CSV of environment/flight data.
 rocket = Rocket.Rocket(
     simDataPath="FlightProfile.csv", # Requirements are dependent on the control method used
+    simData=None,
     Ix_kgm2=0.01, # Mass Moment of Inertia (MMOI) around the x-axis
     Iy_kgm2=0.01, # Mass Moment of Inertia (MMOI) around the y-axis
     Iz_kgm2=0.01, # Mass Moment of Inertia (MMOI) around the z-axis

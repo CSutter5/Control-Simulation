@@ -111,6 +111,7 @@ tvc = Controls.TVC(
 # --- Rocket ---
 rocket = Rocket.Rocket(
     simDataPath="FlightProfile.csv", # minimal -- TVC has no aero dependency
+    simData=None,
     Ix_kgm2=0.018,   # pitch MMOI estimate (rod approximation)
     Iy_kgm2=0.018,   # yaw MMOI estimate (rod approximation)
     Iz_kgm2=0.0008,  # roll MMOI estimate -- not exercised by this single-engine example
