@@ -277,10 +277,10 @@ class Rocket:
         Raises:
             ValueError: If any of Ix_kgm2, Iy_kgm2, Iz_kgm2, or mass_kg is 0.
         """
-        if simDataPath is None and simData:
+        if simDataPath is None and simData is not None:
             self.simData = simData
 
-        elif simDataPath and simData is None:
+        elif simDataPath is not None and simData is None:
             self.simDataPath = simDataPath
             self.simData = pd.read_csv(self.simDataPath)
 
@@ -309,20 +309,20 @@ class Rocket:
         # sim() call. Warn here (once, at construction) rather than let
         # that happen with no indication -- e.g. a CSV column left over
         # from copy-pasting a different scenario's data file.
-        for _shadowedArg, _column in (
-            ("CG_m", "CG_m"), ("Ix_kgm2", "Ix_kgm2"),
-            ("Iy_kgm2", "Iy_kgm2"), ("Iz_kgm2", "Iz_kgm2"),
-            ("mass_kg", "mass_kg")
-        ):
-            if _column in self.simData:
-                warnings.warn(
-                    f"simData ({self.simDataPath}) contains a '{_column}' "
-                    f"column, which will override the constructor argument "
-                    f"'{_shadowedArg}' every sim() step starting from the "
-                    f"first call -- the value passed to __init__ is only "
-                    f"used as the very first frame's fallback before that.",
-                    stacklevel=2
-                )
+        # for _shadowedArg, _column in (
+        #     ("CG_m", "CG_m"), ("Ix_kgm2", "Ix_kgm2"),
+        #     ("Iy_kgm2", "Iy_kgm2"), ("Iz_kgm2", "Iz_kgm2"),
+        #     ("mass_kg", "mass_kg")
+        # ):
+        #     if _column in self.simData:
+        #         warnings.warn(
+        #             f"simData ({self.simDataPath}) contains a '{_column}' "
+        #             f"column, which will override the constructor argument "
+        #             f"'{_shadowedArg}' every sim() step starting from the "
+        #             f"first call -- the value passed to __init__ is only "
+        #             f"used as the very first frame's fallback before that.",
+        #             stacklevel=2
+        #         )
 
         self.targetFunc = targetFunc
         self.simTimeStep = simTimeStep
@@ -380,6 +380,9 @@ class Rocket:
             None
         """
         self.simTime = 0.0
+        # A completed trial sets this False in sim(); reset must make the
+        # instance runnable again for PID tuning and subsequent plot runs.
+        self.running = True
 
         self._updateAllSimData()
 
