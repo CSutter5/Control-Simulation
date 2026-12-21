@@ -278,6 +278,7 @@ class Rocket:
             ValueError: If any of Ix_kgm2, Iy_kgm2, Iz_kgm2, or mass_kg is 0.
         """
         if simDataPath is None and simData is not None:
+            self.simDataPath = None
             self.simData = simData
 
         elif simDataPath is not None and simData is None:
@@ -699,9 +700,10 @@ class Rocket:
             float: The value in `columnName` at the nearest row to `time`.
         """
         if not columnName in self.simData:
+            source = self.simDataPath if self.simDataPath is not None else "in-memory simData"
             raise KeyError(
                 f"'{columnName}' is not a column in simData (loaded from "
-                f"{self.simDataPath}) -- check for it with "
+                f"{source}) -- check for it with "
                 f"`if columnName in self.simData` before calling "
                 f"_getSimData if it's expected to be optional."
             )
@@ -990,9 +992,10 @@ class Rocket:
             hasVel = self._hasVelCol[axis]
 
             if (hasPos or hasVel) and abs(netForce_N) > _FORCE_EPSILON_N:
+                source = self.simDataPath if self.simDataPath is not None else "in-memory simData"
                 warnings.warn(
                     f"Axis '{axis}' is rails-driven (from simData "
-                    f"{self.simDataPath}) but a control generated "
+                    f"{source}) but a control generated "
                     f"{netForce_N:.6g} N of net translational force on "
                     f"this axis this step (simTime={self.simTime:.4f}s) "
                     f"-- the rails position/velocity will NOT reflect "
